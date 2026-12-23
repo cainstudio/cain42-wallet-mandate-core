@@ -46,7 +46,9 @@ class MandateManager:
         if amount <= 0: return {'allow':False,'reason':'amount must be positive'}
         if amount > float(m['max_amount']): return {'allow':False,'reason':'amount exceeds max_amount'}
         if m['max_uses'] is not None and int(m['uses']) >= int(m['max_uses']): m['status']='exhausted'; return {'allow':False,'reason':'max uses exceeded'}
+        if m['allowed_merchants'] != ['*'] and not merchant: return {'allow':False,'reason':'merchant required by this mandate'}
         if merchant and not any(fnmatch.fnmatch(merchant,p) for p in m['allowed_merchants']): return {'allow':False,'reason':'merchant not allowed'}
+        if m['allowed_categories'] != ['*'] and not category: return {'allow':False,'reason':'category required by this mandate'}
         if category and not any(fnmatch.fnmatch(category,p) for p in m['allowed_categories']): return {'allow':False,'reason':'category not allowed'}
         m['uses']=int(m['uses'])+1; m['spent']=float(m['spent'])+float(amount)
         self.audit.append({'event':'authorize','mandate_id':mandate_id,'amount':amount,'merchant':merchant,'ts':now})

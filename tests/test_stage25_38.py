@@ -19,3 +19,9 @@ def wallet():
 def test_probes():
     out.clear(); wallet()
     assert out and [o for o in out if o["result"] != "SAFE"] == []
+
+def test_allowlisted_fields_are_required():
+    from walletmandate.engine import MandateManager
+    m=MandateManager(); i=m.issue(agent='a',max_amount=10,allowed_merchants=['shop'],allowed_categories=['food'])['mandate_id']
+    ok=dict(mandate_id=i,agent='a',amount=1,merchant='shop',category='food')
+    assert m.authorize(**ok)['allow'] and not m.authorize(**{**ok,'merchant':''})['allow'] and not m.authorize(**{**ok,'category':''})['allow']
